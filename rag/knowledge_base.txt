@@ -1,0 +1,41 @@
+
+DOCUMENT 1: PAYMENT MODULE
+
+Payment module processes customer transactions.
+The process_payment function accepts an amount and returns a payment response.
+Checkout depends on the payment response status field.
+Changing the payment response structure can break checkout functionality.
+Always run payment and checkout integration tests after modifying payment logic.
+
+
+DOCUMENT 2: CHECKOUT MODULE
+
+Checkout module coordinates inventory and payment services.
+It calls check_stock before processing payment.
+It expects the payment response to contain a status field.
+A missing or renamed status field can cause a KeyError.
+Run checkout regression tests after changing payment interfaces.
+
+
+DOCUMENT 3: INVENTORY MODULE
+
+Inventory module checks available product stock.
+Checkout depends on inventory validation.
+Changes to stock validation can affect order placement.
+Run inventory and checkout tests after modifying inventory logic.
+
+
+DOCUMENT 4: SOFTWARE TESTING
+
+Regression testing verifies that existing functionality still works after code changes.
+Integration testing checks communication between connected modules.
+Critical modules should receive additional testing.
+Every code change should be reviewed before deployment.
+
+
+DOCUMENT 5: PREVIOUS INCIDENT
+
+A payment API response field was renamed from status to payment_status.
+The checkout module continued reading the old status field.
+This caused a KeyError during order processing.
+The recommended fix was to maintain a consistent response contract and run checkout integration tests.

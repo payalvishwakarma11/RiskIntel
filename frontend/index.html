@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiskIntel | AI Change Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <h2>◈ RiskIntel</h2>
+        <p class="tagline">AI Change Intelligence</p>
+
+        <nav>
+            <a class="active" href="#">▦ Dashboard</a>
+            <a href="#analysis">⌘ Code Analysis</a>
+            <a href="#impact">◎ Impact Analysis</a>
+            <a href="#recommendations">✓ Test Recommendations</a>
+            <a href="#history">◷ Analysis History</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span>AI ENGINE</span>
+            <p>● System Ready</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header>
+            <div>
+                <h1>AI Risk Dashboard</h1>
+                <p>Analyze code changes before deployment.</p>
+            </div>
+            <span class="status">● System Online</span>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <h2>Welcome to Risk Intelligence</h2>
+                <p>Detect potential regression risks using AI, ML and RAG.</p>
+
+                <button id="analyzeBtn" onclick="analyzeRepository()">
+                    Analyze Local Repository →
+                </button>
+            </div>
+
+            <div class="welcome-icon">◈</div>
+        </section>
+
+        <section class="panel github-panel">
+            <h2>GitHub Repository Analysis</h2>
+            <p class="muted">
+                Enter a public GitHub repository URL to analyze its code changes.
+            </p>
+
+            <div class="github-controls">
+                <input
+                    type="url"
+                    id="githubUrl"
+                    placeholder="https://github.com/username/repository"
+                >
+
+                <button
+                    id="githubAnalyzeBtn"
+                    onclick="analyzeGitHub()"
+                >
+                    Analyze GitHub →
+                </button>
+            </div>
+        </section>
+
+        <section class="stats">
+
+            <div class="card">
+                <p>Risk Level</p>
+                <h2 id="riskLevel">--</h2>
+                <span>ML Prediction</span>
+            </div>
+
+            <div class="card">
+                <p>Changed Files</p>
+                <h2 id="changedFiles">--</h2>
+                <span>Git Analysis</span>
+            </div>
+
+            <div class="card">
+                <p>Affected Modules</p>
+                <h2 id="affectedModules">--</h2>
+                <span>Dependency Analysis</span>
+            </div>
+
+            <div class="card">
+                <p>Recommended Tests</p>
+                <h2 id="testCount">--</h2>
+                <span>AI Agent</span>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <h2>Risk Explanation</h2>
+            <p id="riskExplanation">
+                Run an analysis to view the risk explanation.
+            </p>
+        </section>
+
+        <section class="panel" id="analysis">
+            <h2>Code Change Analysis</h2>
+            <p class="muted">Latest detected changes</p>
+            <div id="changedList">Run analysis to see changed files.</div>
+        </section>
+
+        <section class="panel" id="impact">
+            <h2>Impact Analysis</h2>
+            <p class="muted">Potentially affected software components</p>
+            <div id="impactList">No impact data available.</div>
+        </section>
+
+        <section class="panel" id="recommendations">
+            <h2>AI Test Recommendations</h2>
+            <div id="testList">No recommendations available.</div>
+        </section>
+
+        <section class="panel" id="history">
+            <h2>Analysis History</h2>
+            <p class="muted">Previously analyzed code changes</p>
+            <div id="historyList">No previous analysis available.</div>
+        </section>
+
+        <section class="panel">
+            <h2>Supporting Documentation (RAG)</h2>
+            <div id="evidenceList">No evidence available.</div>
+        </section>
+
+        <div id="message"></div>
+
+        <footer>
+            RiskIntel · AI Change-Risk Intelligence Agent
+        </footer>
+
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Core API
+fastapi
+uvicorn[standard]
+pydantic
+
+# Machine learning and data processing
+scikit-learn
+joblib
+numpy
+pandas
+
+# Agent orchestration
+langgraph
+
+# Testing
+pytest
+httpx
+
+# Optional: include only if your RAG implementation imports it
+# sentence-transformers
+# faiss-cpu
+# langchain
