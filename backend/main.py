@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 
@@ -23,14 +24,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 REPORTS = ROOT / "reports"
 DATA = ROOT / "data"
+FRONTEND = ROOT / "frontend"
 
 HISTORY_FILE = REPORTS / "analysis_history.json"
 
 LOCAL_REPO = ROOT / "sample_repository"
 GITHUB_REPO = DATA / "github_repository"
 
-REPORTS.mkdir(exist_ok=True)
-DATA.mkdir(exist_ok=True)
+REPORTS.mkdir(parents=True, exist_ok=True)
+DATA.mkdir(parents=True, exist_ok=True)
 
 
 # =====================================
@@ -38,20 +40,15 @@ DATA.mkdir(exist_ok=True)
 # =====================================
 
 app = FastAPI(
-    title="AI Change-Risk Intelligence Agent",
+    title="RiskIntel - AI Change-Risk Intelligence Agent",
     description="AI-powered software change risk analysis",
     version="1.0.0"
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-        "http://127.0.0.1:8000",
-        "http://localhost:8000"
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"]
 )
@@ -74,8 +71,11 @@ def save_analysis_history(report):
     history = []
 
     if HISTORY_FILE.exists():
-        with open(HISTORY_FILE, encoding="utf-8") as file:
-            history = json.load(file)
+        try:
+            with open(HISTORY_FILE, encoding="utf-8") as file:
+                history = json.load(file)
+        except (json.JSONDecodeError, OSError):
+            history = []
 
     entry = {
         "id": len(history) + 1,
@@ -101,7 +101,6 @@ def save_analysis_history(report):
 def run_pipeline(command, target_repo):
 
     env = os.environ.copy()
-
     env["TARGET_REPO"] = str(target_repo)
 
     result = subprocess.run(
@@ -127,6 +126,11 @@ def run_pipeline(command, target_repo):
 
 def execute_analysis(target_repo):
 
+    if not Path(target_repo).exists():
+        raise RuntimeError(
+            f"Target repository does not exist: {target_repo}"
+        )
+
     commands = [
         ["analyzer/git_diff.py"],
         ["analyzer/dependency_graph.py"],
@@ -137,15 +141,13 @@ def execute_analysis(target_repo):
     logs = []
 
     for command in commands:
-
         output = run_pipeline(command, target_repo)
-
         logs.append(output)
 
     report_path = REPORTS / "ai_risk_report.json"
 
     if not report_path.exists():
-        raise RuntimeError("AI risk report was not generated")
+        raise RuntimeError("AI risk report was not generated.")
 
     with open(report_path, encoding="utf-8") as file:
         report = json.load(file)
@@ -164,11 +166,11 @@ def execute_analysis(target_repo):
 # HOME API
 # =====================================
 
-@app.get("/")
-def home():
+@app.get("/api")
+def api_home():
 
     return {
-        "message": "AI Change-Risk Intelligence Agent API",
+        "message": "RiskIntel API is running",
         "status": "running",
         "version": "1.0.0"
     }
@@ -198,7 +200,9 @@ def analyze_repository():
 
         result = execute_analysis(LOCAL_REPO)
 
-        result["message"] = "Local repository analysis completed"
+        result["message"] = (
+            "Local repository analysis completed successfully"
+        )
 
         return result
 
@@ -206,7 +210,7 @@ def analyze_repository():
 
         raise HTTPException(
             status_code=504,
-            detail="Analysis timed out"
+            detail="Analysis timed out."
         )
 
     except Exception as error:
@@ -228,7 +232,6 @@ def analyze_github_repository(request: GitHubRequest):
 
     parsed = urlparse(url)
 
-    # Validate GitHub URL
     if (
         parsed.scheme != "https"
         or parsed.netloc.lower() != "github.com"
@@ -251,19 +254,18 @@ def analyze_github_repository(request: GitHubRequest):
             detail="Invalid GitHub repository URL."
         )
 
-    # Remove .git suffix for cloning URL
     clean_url = url.removesuffix(".git")
 
     try:
 
-        # Remove previous downloaded repository
         if GITHUB_REPO.exists():
-
             shutil.rmtree(GITHUB_REPO)
 
-        GITHUB_REPO.mkdir(parents=True, exist_ok=True)
+        GITHUB_REPO.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
 
-        # Clone GitHub repository
         clone = subprocess.run(
             [
                 "git",
@@ -284,7 +286,6 @@ def analyze_github_repository(request: GitHubRequest):
                 "GitHub clone failed: " + clone.stderr
             )
 
-        # Run complete AI analysis
         result = execute_analysis(GITHUB_REPO)
 
         result["repository"] = clean_url
@@ -327,7 +328,6 @@ def get_report():
         )
 
     with open(report_path, encoding="utf-8") as file:
-
         return json.load(file)
 
 
@@ -339,9 +339,25 @@ def get_report():
 def get_analysis_history():
 
     if not HISTORY_FILE.exists():
-
         return []
 
-    with open(HISTORY_FILE, encoding="utf-8") as file:
+    try:
+        with open(HISTORY_FILE, encoding="utf-8") as file:
+            return json.load(file)
 
-        return json.load(file)
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+# =====================================
+# SERVE FRONTEND
+# =====================================
+
+if not FRONTEND.exists():
+    raise RuntimeError("Frontend folder not found.")
+
+app.mount(
+    "/",
+    StaticFiles(directory=FRONTEND, html=True),
+    name="frontend"
+)

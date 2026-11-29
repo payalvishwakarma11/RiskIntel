@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "";
 
 async function requestAnalysis(endpoint, buttonId, loadingText, successText) {
     const button = document.getElementById(buttonId);
@@ -16,8 +16,7 @@ async function requestAnalysis(endpoint, buttonId, loadingText, successText) {
 
     try {
         const response = await fetch(`${API_URL}${endpoint}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" }
+            method: "POST"
         });
 
         const data = await response.json();
@@ -78,7 +77,9 @@ async function analyzeGitHub() {
     try {
         const response = await fetch(`${API_URL}/api/github-analyze`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({ repo_url: repoUrl })
         });
 
@@ -148,6 +149,9 @@ function displayReport(report) {
     renderList("testList", report.recommended_tests, "No test recommendations available.");
 
     const evidenceList = document.getElementById("evidenceList");
+
+    if (!evidenceList) return;
+
     evidenceList.innerHTML = "";
 
     const evidence = report.supporting_evidence || [];
@@ -174,6 +178,9 @@ function displayReport(report) {
 
 function renderList(elementId, values, emptyMessage) {
     const container = document.getElementById(elementId);
+
+    if (!container) return;
+
     container.innerHTML = "";
 
     if (!Array.isArray(values) || values.length === 0) {
@@ -184,6 +191,7 @@ function renderList(elementId, values, emptyMessage) {
     values.forEach(value => {
         const item = document.createElement("div");
         item.className = "result-item";
+
         item.textContent = typeof value === "string"
             ? value
             : JSON.stringify(value);
@@ -194,6 +202,8 @@ function renderList(elementId, values, emptyMessage) {
 
 async function loadHistory() {
     const historyList = document.getElementById("historyList");
+
+    if (!historyList) return;
 
     try {
         const response = await fetch(`${API_URL}/api/history`);

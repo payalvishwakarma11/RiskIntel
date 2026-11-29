@@ -1,25 +1,33 @@
 
+import os
 import ast
 import json
 from pathlib import Path
 from collections import deque, defaultdict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-REPO_PATH = PROJECT_ROOT / "sample_repository"
-REPORT_PATH = PROJECT_ROOT / "reports" / "change_report.json"
+
+REPO_PATH = Path(
+    os.environ.get("TARGET_REPO", PROJECT_ROOT / "sample_repository")
+)
+
+REPORTS_PATH = PROJECT_ROOT / "reports"
+REPORT_PATH = REPORTS_PATH / "change_report.json"
 
 
 def get_module_name(file_path):
-    return ".".join(file_path.relative_to(REPO_PATH).with_suffix("").parts)
+    return ".".join(
+        file_path.relative_to(REPO_PATH).with_suffix("").parts
+    )
 
 
 def analyze_dependencies():
+    if not REPO_PATH.exists():
+        raise FileNotFoundError(f"Repository not found: {REPO_PATH}")
 
     dependency_graph = defaultdict(set)
 
-    # Scan all Python files
     for file_path in REPO_PATH.rglob("*.py"):
-
         if "__pycache__" in file_path.parts:
             continue
 
@@ -32,7 +40,6 @@ def analyze_dependencies():
             continue
 
         for node in ast.walk(tree):
-
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     dependency_graph[module].add(alias.name)
@@ -41,14 +48,15 @@ def analyze_dependencies():
                 if node.module:
                     dependency_graph[module].add(node.module)
 
-    # Build reverse dependency graph
     reverse_graph = defaultdict(set)
 
     for module, dependencies in dependency_graph.items():
         for dependency in dependencies:
             reverse_graph[dependency].add(module)
 
-    # Read changed files from previous analyzer
+    if not REPORT_PATH.exists():
+        raise FileNotFoundError("Change report not found.")
+
     with open(REPORT_PATH, encoding="utf-8") as file:
         change_report = json.load(file)
 
@@ -56,18 +64,16 @@ def analyze_dependencies():
         get_module_name(REPO_PATH / filename)
         for filename in change_report["changed_files"]
         if filename.endswith(".py")
+        and (REPO_PATH / filename).exists()
     ]
 
-    # Find directly and indirectly affected modules
     affected = set()
     queue = deque(changed_modules)
 
     while queue:
-
         current = queue.popleft()
 
         for dependent in reverse_graph[current]:
-
             if dependent not in affected and dependent not in changed_modules:
                 affected.add(dependent)
                 queue.append(dependent)
@@ -77,30 +83,22 @@ def analyze_dependencies():
         "affected_modules": sorted(affected),
         "total_affected_modules": len(affected),
         "dependencies": {
-            module: sorted(list(dependencies))
+            module: sorted(dependencies)
             for module, dependencies in dependency_graph.items()
         }
     }
 
-    print("\nDEPENDENCY IMPACT ANALYSIS")
-    print("=" * 40)
+    REPORTS_PATH.mkdir(parents=True, exist_ok=True)
 
-    print("\nChanged modules:")
-    for module in changed_modules:
-        print(" -", module)
-
-    print("\nPotentially affected modules:")
-    for module in sorted(affected):
-        print(" -", module)
-
-    print("\nTotal affected modules:", len(affected))
-
-    output_path = PROJECT_ROOT / "reports" / "impact_report.json"
+    output_path = REPORTS_PATH / "impact_report.json"
 
     with open(output_path, "w", encoding="utf-8") as file:
         json.dump(result, file, indent=4)
 
-    print("\nImpact report saved:", output_path)
+    print("Dependency impact analysis completed.")
+    print("Repository:", REPO_PATH)
+    print("Affected modules:", len(affected))
+    print("Report saved:", output_path)
 
     return result
 
