@@ -2,7 +2,7 @@
 from joblib import load
 from pathlib import Path
 
-from features import extract_features
+from ml.features import extract_features
 
 ROOT = Path(__file__).resolve().parent.parent
 
