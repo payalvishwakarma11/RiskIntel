@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,8 +11,10 @@
 <div class="app">
 
     <aside class="sidebar">
-        <h2>◈ RiskIntel</h2>
-        <p class="tagline">AI Change Intelligence</p>
+        <div class="brand">
+            <h2>◈ RiskIntel</h2>
+            <p class="tagline">AI Change Intelligence</p>
+        </div>
 
         <nav>
             <a class="active" href="#">▦ Dashboard</a>
@@ -31,7 +32,7 @@
 
     <main class="main">
 
-        <header>
+        <header class="topbar">
             <div>
                 <h1>AI Risk Dashboard</h1>
                 <p>Analyze code changes before deployment.</p>
@@ -39,40 +40,46 @@
             <span class="status">● System Online</span>
         </header>
 
-        <section class="welcome">
-            <div>
-                <h2>Welcome to Risk Intelligence</h2>
-                <p>Detect potential regression risks using AI, ML and RAG.</p>
+        <section class="actions">
 
-                <button id="analyzeBtn" onclick="analyzeRepository()">
-                    Analyze Local Repository →
-                </button>
+            <div class="welcome">
+                <div class="welcome-text">
+                    <h2>Welcome to Risk Intelligence</h2>
+                    <p>Detect potential regression risks using AI, ML and RAG.</p>
+
+                    <button id="analyzeBtn" onclick="analyzeRepository()">
+                        Analyze Local Repository →
+                    </button>
+                </div>
+
+                <div class="welcome-icon">◈</div>
             </div>
 
-            <div class="welcome-icon">◈</div>
-        </section>
+            <div class="panel github-panel">
+                <h2>GitHub Repository Analysis</h2>
+                <p class="muted">
+                    Enter a public GitHub repository URL to analyze its code changes.
+                </p>
 
-        <section class="panel github-panel">
-            <h2>GitHub Repository Analysis</h2>
-            <p class="muted">
-                Enter a public GitHub repository URL to analyze its code changes.
-            </p>
+                <div class="github-controls">
+                    <input
+                        type="url"
+                        id="githubUrl"
+                        placeholder="https://github.com/username/repository"
+                    >
 
-            <div class="github-controls">
-                <input
-                    type="url"
-                    id="githubUrl"
-                    placeholder="https://github.com/username/repository"
-                >
-
-                <button
-                    id="githubAnalyzeBtn"
-                    onclick="analyzeGitHub()"
-                >
-                    Analyze GitHub →
-                </button>
+                    <button
+                        id="githubAnalyzeBtn"
+                        onclick="analyzeGitHub()"
+                    >
+                        Analyze GitHub →
+                    </button>
+                </div>
             </div>
+
         </section>
+
+        <div id="message"></div>
 
         <section class="stats">
 
@@ -102,42 +109,48 @@
 
         </section>
 
-        <section class="panel">
+        <section class="panel panel-risk">
             <h2>Risk Explanation</h2>
             <p id="riskExplanation">
                 Run an analysis to view the risk explanation.
             </p>
         </section>
 
-        <section class="panel" id="analysis">
-            <h2>Code Change Analysis</h2>
-            <p class="muted">Latest detected changes</p>
-            <div id="changedList">Run analysis to see changed files.</div>
-        </section>
+        <div class="grid-2">
 
-        <section class="panel" id="impact">
-            <h2>Impact Analysis</h2>
-            <p class="muted">Potentially affected software components</p>
-            <div id="impactList">No impact data available.</div>
-        </section>
+            <section class="panel" id="analysis">
+                <h2>Code Change Analysis</h2>
+                <p class="muted">Latest detected changes</p>
+                <div id="changedList">Run analysis to see changed files.</div>
+            </section>
 
-        <section class="panel" id="recommendations">
-            <h2>AI Test Recommendations</h2>
-            <div id="testList">No recommendations available.</div>
-        </section>
+            <section class="panel" id="impact">
+                <h2>Impact Analysis</h2>
+                <p class="muted">Potentially affected software components</p>
+                <div id="impactList">No impact data available.</div>
+            </section>
+
+        </div>
+
+        <div class="grid-2">
+
+            <section class="panel" id="recommendations">
+                <h2>AI Test Recommendations</h2>
+                <div id="testList">No recommendations available.</div>
+            </section>
+
+            <section class="panel">
+                <h2>Supporting Documentation (RAG)</h2>
+                <div id="evidenceList">No evidence available.</div>
+            </section>
+
+        </div>
 
         <section class="panel" id="history">
             <h2>Analysis History</h2>
             <p class="muted">Previously analyzed code changes</p>
             <div id="historyList">No previous analysis available.</div>
         </section>
-
-        <section class="panel">
-            <h2>Supporting Documentation (RAG)</h2>
-            <div id="evidenceList">No evidence available.</div>
-        </section>
-
-        <div id="message"></div>
 
         <footer>
             RiskIntel · AI Change-Risk Intelligence Agent
