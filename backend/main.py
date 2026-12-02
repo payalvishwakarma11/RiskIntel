@@ -258,13 +258,14 @@ def analyze_github_repository(request: GitHubRequest):
 
     try:
 
-        if GITHUB_REPO.exists():
-            shutil.rmtree(GITHUB_REPO)
-
-        GITHUB_REPO.parent.mkdir(
-            parents=True,
-            exist_ok=True
+        
+        # Create a unique folder for every GitHub analysis
+        repo_dir = DATA / (
+            "github_repository_" +
+            datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f")
         )
+
+        repo_dir.parent.mkdir(parents=True, exist_ok=True)
 
         clone = subprocess.run(
             [
@@ -273,7 +274,7 @@ def analyze_github_repository(request: GitHubRequest):
                 "--depth",
                 "2",
                 clean_url,
-                str(GITHUB_REPO)
+                str(repo_dir)
             ],
             capture_output=True,
             text=True,
@@ -281,12 +282,12 @@ def analyze_github_repository(request: GitHubRequest):
         )
 
         if clone.returncode != 0:
-
             raise RuntimeError(
                 "GitHub clone failed: " + clone.stderr
             )
 
-        result = execute_analysis(GITHUB_REPO)
+        result = execute_analysis(repo_dir)
+
 
         result["repository"] = clean_url
 

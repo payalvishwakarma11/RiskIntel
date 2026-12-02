@@ -7,7 +7,8 @@ client = TestClient(app)
 def test_home_endpoint():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json()["status"] == "running"
+    assert "text/html" in response.headers["content-type"]
+    assert "RiskIntel" in response.text
 
 
 def test_health_endpoint():

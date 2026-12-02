@@ -22,8 +22,7 @@ class AgentState(TypedDict, total=False):
 
 # Node 1: Read code changes
 def analyze_changes(state: AgentState):
-
-    with open(ROOT / "reports/change_report.json") as file:
+    with open(ROOT / "reports/change_report.json", encoding="utf-8") as file:
         changes = json.load(file)
 
     return {"changes": changes}
@@ -31,8 +30,7 @@ def analyze_changes(state: AgentState):
 
 # Node 2: Read dependency impact
 def analyze_impact(state: AgentState):
-
-    with open(ROOT / "reports/impact_report.json") as file:
+    with open(ROOT / "reports/impact_report.json", encoding="utf-8") as file:
         impact = json.load(file)
 
     return {"impact": impact}
@@ -40,7 +38,6 @@ def analyze_impact(state: AgentState):
 
 # Node 3: ML risk prediction
 def predict_risk(state: AgentState):
-
     changes = state["changes"]
     impact = state["impact"]
 
@@ -55,8 +52,10 @@ def predict_risk(state: AgentState):
         ),
         "critical_changes": sum(
             1 for f in changes["changed_files"]
-            if any(word in f.lower()
-                   for word in ["payment", "auth", "database"])
+            if any(
+                word in f.lower()
+                for word in ["payment", "auth", "database"]
+            )
         )
     }
 
@@ -85,14 +84,8 @@ def predict_risk(state: AgentState):
 
 # Node 4: Retrieve relevant documentation
 def retrieve_evidence(state: AgentState):
-
-    changed = ", ".join(
-        state["changes"]["changed_files"]
-    )
-
-    affected = ", ".join(
-        state["impact"]["affected_modules"]
-    )
+    changed = ", ".join(state["changes"]["changed_files"])
+    affected = ", ".join(state["impact"]["affected_modules"])
 
     query = (
         f"Changed files: {changed}. "
@@ -106,30 +99,99 @@ def retrieve_evidence(state: AgentState):
     return {"evidence": evidence}
 
 
+# Generate a meaningful explanation from actual analysis
+def build_risk_explanation(changes, impact, risk, evidence):
+    features = risk["features"]
+    risk_level = risk["risk_level"]
+
+    changed_files = changes["changed_files"]
+    affected_modules = impact["affected_modules"]
+
+    critical_count = features["critical_changes"]
+    test_changes = features["test_changes"]
+
+    explanation = (
+        f"The ML model classified this change as {risk_level} risk. "
+        f"A total of {len(changed_files)} file(s) changed, "
+        f"with {features['lines_added']} line(s) added and "
+        f"{features['lines_deleted']} line(s) deleted. "
+        f"The dependency analysis identified "
+        f"{len(affected_modules)} potentially affected module(s). "
+    )
+
+    if critical_count > 0:
+        explanation += (
+            f"{critical_count} critical file change(s) were detected "
+            "in payment, authentication or database-related areas. "
+        )
+    else:
+        explanation += (
+            "No payment, authentication or database-related critical "
+            "file changes were detected by the current filename-based check. "
+        )
+
+    if test_changes > 0:
+        explanation += (
+            f"{test_changes} test-related file change(s) were detected. "
+        )
+    else:
+        explanation += (
+            "No test-related file changes were detected, so existing "
+            "regression tests should be executed. "
+        )
+
+    if evidence:
+        explanation += (
+            f"The RAG system retrieved {len(evidence)} supporting "
+            "documentation item(s) relevant to the changes. "
+        )
+    else:
+        explanation += "No supporting documentation was retrieved. "
+
+    explanation += (
+        "This explanation is based on the available change features, "
+        "dependency analysis and retrieved documentation. "
+        "The ML risk level is a prediction, not a guarantee of software safety."
+    )
+
+    return explanation
+
+
 # Node 5: Recommend tests and generate report
 def generate_report(state: AgentState):
-
     changes = state["changes"]
     impact = state["impact"]
     risk = state["risk"]
+    evidence = state.get("evidence", [])
 
     recommendations = []
 
     for filename in changes["changed_files"]:
+        name = filename.lower()
 
-        if "payment" in filename.lower():
+        if "payment" in name:
+            recommendations.append(
+                "Test valid, zero and negative payment amounts "
+                "and supported payment methods."
+            )
             recommendations.append(
                 "Run payment and checkout integration tests."
             )
 
-        if "inventory" in filename.lower():
+        if "inventory" in name:
             recommendations.append(
                 "Run inventory stock validation tests."
             )
 
-        if "checkout" in filename.lower():
+        if "checkout" in name:
             recommendations.append(
                 "Run complete order placement regression tests."
+            )
+
+        if "auth" in name or "login" in name:
+            recommendations.append(
+                "Test authentication, invalid credentials "
+                "and access-control scenarios."
             )
 
     if not recommendations:
@@ -141,17 +203,29 @@ def generate_report(state: AgentState):
         "Review the changes before deployment."
     )
 
+    # Remove duplicate recommendations
+    recommendations = list(dict.fromkeys(recommendations))
+
+    risk_explanation = build_risk_explanation(
+        changes,
+        impact,
+        risk,
+        evidence
+    )
+
     report = {
         "changed_files": changes["changed_files"],
         "affected_modules": impact["affected_modules"],
         "risk_level": risk["risk_level"],
         "risk_features": risk["features"],
+        "risk_explanation": risk_explanation,
         "recommended_tests": recommendations,
-        "supporting_evidence": state["evidence"],
+        "supporting_evidence": evidence,
         "deployment_decision": "Manual review required"
     }
 
     output = ROOT / "reports" / "ai_risk_report.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output, "w", encoding="utf-8") as file:
         json.dump(report, file, indent=4)
@@ -159,7 +233,6 @@ def generate_report(state: AgentState):
     print("\nAI AGENT ANALYSIS")
     print("============================")
     print(json.dumps(report, indent=4))
-
     print("\nFinal report saved:", output)
 
     return {
@@ -188,7 +261,5 @@ agent = graph.compile()
 
 
 if __name__ == "__main__":
-
     result = agent.invoke({})
-
     print("\nAI AGENT COMPLETED SUCCESSFULLY!")
