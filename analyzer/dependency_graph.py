@@ -81,7 +81,7 @@ def _resolve_import(import_name, source_path, module_index, basename_index):
     dotted = re.sub(r"\.(py|js|jsx|ts|tsx|mjs|cjs|java|kt|go)$", "", dotted)
     parts = [part for part in dotted.split(".") if part]
     for end in range(len(parts), 0, -1):
-        candidate = ".".join(parts[:end])
+        candidate = "/".join(parts[:end])
         if candidate in module_index:
             return module_index[candidate]
     if parts:
