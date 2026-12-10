@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -9,46 +8,50 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "data" / "knowledge_index.json"
 
 
-def retrieve_documents(query, top_k=3):
+def retrieve_documents(query, top_k=3, min_score=0.025):
+    if not INDEX.exists():
+        return []
 
     with open(INDEX, encoding="utf-8") as file:
         documents = json.load(file)
 
-    contents = [doc["content"] for doc in documents]
+    if not documents or not query.strip():
+        return []
 
+    contents = [doc.get("content", "") for doc in documents]
     vectorizer = TfidfVectorizer(
         stop_words="english",
-        ngram_range=(1, 2)
+        ngram_range=(1, 2),
+        sublinear_tf=True
     )
 
-    matrix = vectorizer.fit_transform(contents)
-    query_vector = vectorizer.transform([query])
+    try:
+        matrix = vectorizer.fit_transform(contents)
+        query_vector = vectorizer.transform([query])
+    except ValueError:
+        return []
 
     scores = cosine_similarity(query_vector, matrix)[0]
-
-    ranked = scores.argsort()[::-1][:top_k]
-
+    ranked = scores.argsort()[::-1]
     results = []
 
     for index in ranked:
-        if scores[index] > 0:
-            results.append({
-                "document": documents[index]["content"],
-                "relevance_score": round(float(scores[index]), 3)
-            })
+        score = float(scores[index])
+        if score < min_score or len(results) >= top_k:
+            continue
+        doc = documents[index]
+        results.append({
+            "document": doc.get("content", ""),
+            "source": doc.get("source", "general"),
+            "path": doc.get("path"),
+            "relevance_score": round(score, 3)
+        })
 
     return results
 
 
 if __name__ == "__main__":
-
-    query = "payment response field changed checkout regression"
-
-    results = retrieve_documents(query)
-
-    print("\nRAG SEARCH RESULTS")
-    print("==========================")
-
-    for item in results:
-        print("\nScore:", item["relevance_score"])
+    query = "changed source file API regression tests dependencies"
+    for item in retrieve_documents(query):
+        print("\nScore:", item["relevance_score"], "| Source:", item["source"])
         print(item["document"])
