@@ -42,11 +42,11 @@ const lazy = import("./lazy");
 def test_extracts_java_and_go_imports():
     java_imports = _text_imports(
         Path("src/Main.java"),
-        "import com.example.service.UserService;\\n",
+        "import com.example.service.UserService;\n",
     )
     go_imports = _text_imports(
         Path("main.go"),
-        'import (\\n "fmt"\\n "example.com/app/core"\\n)\\n',
+        'import (\n "fmt"\n "example.com/app/core"\n)\n',
     )
     assert "com.example.service.UserService" in java_imports
     assert "fmt" in go_imports
