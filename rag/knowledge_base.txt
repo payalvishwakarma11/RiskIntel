@@ -1,41 +1,35 @@
+DOCUMENT 1: SOFTWARE CHANGE IMPACT
+A software change can affect the file being edited and other modules that depend on it. Review direct callers, interfaces, shared data structures, configuration and runtime dependencies. Static dependency analysis may miss dynamic imports, reflection, dependency injection and runtime wiring. Treat impact results as potential impact, then verify important paths manually.
 
-DOCUMENT 1: PAYMENT MODULE
+DOCUMENT 2: UNIT AND REGRESSION TESTING
+Unit tests verify individual functions or components in isolation. Regression tests check that existing behavior still works after a change. Select tests around changed functions, boundary values, invalid inputs, error paths and previously reported defects. Run the repository's configured test suite when available. A recommended test is not evidence that the test was executed.
 
-Payment module processes customer transactions.
-The process_payment function accepts an amount and returns a payment response.
-Checkout depends on the payment response status field.
-Changing the payment response structure can break checkout functionality.
-Always run payment and checkout integration tests after modifying payment logic.
+DOCUMENT 3: INTEGRATION AND API CONTRACT TESTING
+Integration tests verify communication between connected modules and services. When a change affects an API, function signature, event, file format or shared data structure, verify both the producer and its consumers. Check required fields, data types, status codes, error handling and backward compatibility.
 
+DOCUMENT 4: CONFIGURATION AND DEPENDENCY CHANGES
+Changes to package manifests, lock files, build scripts, environment variables, deployment settings or database schemas can affect the whole application. Review version compatibility, installation and build steps, migration behavior, secrets handling and deployment configuration. Run relevant build, migration and smoke checks.
 
-DOCUMENT 2: CHECKOUT MODULE
+DOCUMENT 5: COMPUTER VISION AND IMAGE PROCESSING
+Computer vision systems may include image acquisition, preprocessing, color conversion, filtering, feature extraction, detection, segmentation, classification and tracking. A change in one stage can affect downstream stages. Test representative images and video frames, different lighting and image sizes, empty or corrupted inputs, expected output shapes and performance where relevant.
 
-Checkout module coordinates inventory and payment services.
-It calls check_stock before processing payment.
-It expects the payment response to contain a status field.
-A missing or renamed status field can cause a KeyError.
-Run checkout regression tests after changing payment interfaces.
+DOCUMENT 6: POSE ESTIMATION AND LANDMARKS
+Pose-estimation systems detect body landmarks or keypoints from images or video. Validate landmark visibility and confidence, missing or occluded points, coordinate ranges, left-right consistency, frame-to-frame stability and representative body positions. Avoid assuming every frame contains every landmark.
 
+DOCUMENT 7: ANGLE AND GEOMETRY CALCULATION
+Angle calculations based on points or landmarks should be tested with known geometric examples, straight and right angles, acute and obtuse angles, points near boundaries, coincident points and zero-length vectors. Check coordinate ordering, units, floating-point behavior and handling of invalid or missing coordinates.
 
-DOCUMENT 3: INVENTORY MODULE
+DOCUMENT 8: MACHINE LEARNING AND MODEL VALIDATION
+Changes to preprocessing, feature engineering, model loading, training data, labels or inference code can change predictions. Test input schema, missing values, data types, output classes, probability or score ranges, model-version compatibility and representative edge cases. Evaluate model quality on suitable held-out data; a successful prediction call alone does not prove model quality.
 
-Inventory module checks available product stock.
-Checkout depends on inventory validation.
-Changes to stock validation can affect order placement.
-Run inventory and checkout tests after modifying inventory logic.
+DOCUMENT 9: WEB APPLICATION AND API TESTING
+For web applications, test routes, request validation, response schemas, authentication and authorization, error handling, browser interactions and responsive layouts. Verify both successful and unsuccessful requests. For frontend changes, check rendering, accessibility basics and important user flows.
 
+DOCUMENT 10: DATABASE AND DATA PIPELINE TESTING
+For database or data-pipeline changes, validate schema compatibility, data types, null handling, transformations, ordering, duplicate handling, transactions, rollback and migration behavior. Use representative small and boundary datasets, and verify that downstream consumers still receive the expected structure.
 
-DOCUMENT 4: SOFTWARE TESTING
+DOCUMENT 11: SECURITY AND AUTHENTICATION TESTING
+For security-sensitive changes, test authorized and unauthorized access, invalid and expired credentials, permission boundaries, input validation and safe error responses. Do not expose secrets in logs or reports. Review changes to authentication, authorization, tokens, permissions and configuration carefully.
 
-Regression testing verifies that existing functionality still works after code changes.
-Integration testing checks communication between connected modules.
-Critical modules should receive additional testing.
-Every code change should be reviewed before deployment.
-
-
-DOCUMENT 5: PREVIOUS INCIDENT
-
-A payment API response field was renamed from status to payment_status.
-The checkout module continued reading the old status field.
-This caused a KeyError during order processing.
-The recommended fix was to maintain a consistent response contract and run checkout integration tests.
+DOCUMENT 12: GENERAL RELEASE REVIEW
+Before deployment, review the diff, confirm the intended behavior, run relevant automated tests, inspect failures, verify configuration and dependencies, and perform a smoke test of critical user flows. Risk scores and static analysis are decision-support signals, not guarantees. A human should review the evidence and deployment decision.
