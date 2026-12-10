@@ -56,9 +56,18 @@ def predict_risk(state: AgentState):
 def retrieve_evidence(state: AgentState):
     changed = ", ".join(state["changes"].get("changed_files", []))
     affected = ", ".join(state["impact"].get("affected_modules", []))
+    changed_code = " ".join(
+        state["changes"].get("added_code", []) +
+        state["changes"].get("deleted_code", [])
+    )
+    # Use the actual diff as retrieval context so results follow the repository
+    # being analyzed instead of matching a fixed domain such as payments.
     query = (
-        f"Changed files: {changed}. Affected modules: {affected}. "
-        "Find relevant interface contracts, failure modes and regression tests."
+        f"Changed repository files: {changed}. "
+        f"Potentially affected modules: {affected}. "
+        f"Code change context: {changed_code[:6000]}. "
+        "Find project-specific documentation, related implementation details, "
+        "interface contracts, failure modes and relevant regression tests."
     )
     return {"evidence": retrieve_documents(query, top_k=3)}
 
