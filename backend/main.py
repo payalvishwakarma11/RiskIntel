@@ -135,6 +135,9 @@ def execute_analysis(target_repo):
         ["analyzer/git_diff.py"],
         ["analyzer/dependency_graph.py"],
         ["rag/ingest.py"],
+        # Rebuild the serialized ML model with the exact scikit-learn version
+        # installed in this Render runtime before loading it in the agent.
+        ["ml/train.py"],
         ["-m", "agent.workflow"]
     ]
 
