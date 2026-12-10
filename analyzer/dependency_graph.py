@@ -69,7 +69,8 @@ def _resolve_import(import_name, source_path, module_index, basename_index):
     if not cleaned:
         return None
     if cleaned.startswith("."):
-        candidate = (source_path.parent / cleaned).as_posix().removeprefix("./")
+        relative_source = source_path.relative_to(REPO_PATH)
+        candidate = (relative_source.parent / cleaned).as_posix().removeprefix("./")
         candidates = [candidate]
         candidates.extend(candidate + ext for ext in (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".java", ".kt", ".go"))
         candidates.extend(candidate + "/index" + ext for ext in (".js", ".jsx", ".ts", ".tsx"))
